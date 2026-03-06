@@ -1,97 +1,110 @@
+### Fire Command Trainer README
 
-__CHANGE THIS DOC TO A README FOCUSED ON ONBOIARDING__
+**Fire Command Trainer** is a deterministic simulation and training toolkit for incident commanders. Define SOPs, generate randomized residential fire scenarios, run automated crews, and evaluate outcomes with replayable event logs and analytics. The project is intended for trainers, researchers, and developers who want to prototype and validate tactics, SOPs, and logistics (tanker shuttles, hydrant gaps, apparatus placement) in a reproducible environment.
 
-# Fire Command Trainer
-_Setting up a fire battalion to handle procedural fire events, allocating resources and setting procedures to autonomously rescue civilians and save property._
-
-## Scope
-_let users create SOPs (size‑up, attack sequence, search priorities) and test their effectiveness across many randomized scenarios
-_
-1. Create a procedural structure fire situation randomly or from a user specified scenario
-    1. Including building layout, fire status, response time, and resource allocation
-1. Execute user created SOP
-    1. Include logistics considerations like shuffle time, water availability and consumption
-1. Control firefighters on site as scene commander
-1. Generate metrics on damage, survivability, and resource usage to gauge effectiveness
-
-> Future option
+> See the [design doc](docs/design.md) for more info on what the project does, what it looks, and why it's being made
 >
-> Replay and branching: replay the incident with overlays showing smoke/temperature and allow branching from decision points to compare outcomes side‑by‑side
+> and the [architecture doc](docs/architecture.md) for tech stack and how it works
 
-### Structure
-_Goal is to create varied and interesting, but realistic, tactical situations_
+---
 
-Focus on single residential buildings and having varied layout construction method, and fuel loads
+### Project status and goals
 
-Vary nearby hydrant distance / availability, occupancy, aid, and fire report stage (fire vs smoke)
+- **Status** — Early prototype phase. Core simulation and SOP concepts defined; roadmap and module layout established.  
+- **Primary goal** — Enable commanders to practice time‑critical decision making, resource placement, and SOP validation across varied rural and residential scenarios.  
+- **Training value** — Model logistics constraints and apparatus placement consequences so users learn operational tradeoffs that affect survivability and property loss.  
+- **Long term** — Rich desktop UI for SOP authoring and AAR, headless batch validation, optional engine viewer (Godot/Unity), and shareable scenario/SOP libraries.
+---
 
-TODO: average floor size, num rooms, and layouts
+#### Design Risks and mitigations
 
-> Future Goals: 
-> Apartment complexes, industrial, business, and agricultural buildings
+- **Performance** — Python may be slow for high‑resolution grids or large batch runs. Mitigate by profiling, isolating hot paths, and using Cython/Numba or a compiled batch runner if needed.  
+- **UI complexity** — invest early in a stable event schema and snapshots so UIs can be rebuilt without touching simulation logic.  
+- **Authoring UX** — provide both text and visual SOP modes to accommodate technical and non‑technical users.
 
-#### Fire Generation
-
-Based on generated building layout randomly (or from user specs) determine fire cause and simulation time until response
-
-### Simulation
-_Simulation should continue during department response_
-#### Fire
-fire spread and moke generation should depend on ventilation, room layout / geometry, and fuel
-
-Player water application and ventilation changes should quickly make changes
-
-#### Occupants
-Simulation should continue during department response
+---
 
 
-### Resource Allocation
+### Quickstart for testers and contributors
+TODO for after there is something to test, play with, and contribute to
+---
 
-Allow starting response size to be customized but generally follow SOP
+### Roadmap and areas
 
-Allow for calling reinforcements, as on site commander may do during fires
+- **Prototype simulation loop**  
+  - Deterministic tick loop, minimal room geometry, single ignition, simple spread model, JSONL event logging, Pygame debug viewer.  
+- **Water logistics and apparatus placement**  
+  - Tanker shuttle cycle, dump tank mechanics, based on given SOP
+  - hose lay time penalties, apparatus placement effects on reach/time
+  - ability to change in real time durting simulation from human API 
+- **SOP execution and simple bots**  
+  - Behavior tree runner, YAML SOP loader, example SOP that moves a crew and applies water
+  - real time override API for human commands.  
+- **Procedural building generator**  
+  - Grid generator with rooms, doors/windows, stairs, fuel load model, export to scenario YAML.
+- **UI web editors and AAR viewing**  
+  - SOP editor (Monaco/CodeMirror + visual tree), scenario manager, AAR/replay viewer with timeline and heatmap, packaged desktop app (Electron/Tauri).
+- **Batch runner and analytics (ongoing)**  
+  - Headless runner for N runs, aggregated metrics export (SQLite/CSV), AAR generator for batch results.
+---
 
-## Fighting the Fire
+### Determinism testing and reproducibility
 
-### SOP
-_Set SOP for a team of bots BEFOREHAND and have them execute that plan_
+- **Single seeded RNG** passed to all modules; seed stored with every run.  
+- **Fixed timestep** simulation loop; simulation time separated from wall clock.  
+- **Event sourcing**: append‑only JSONL event stream for replay and logging.
+- **Run metadata** saved with each run: seed, scenario YAML, SOP YAML, code version.
+---
 
-> Create SOP / rule editor that the bots then execute
-> SOPs should allow for conditional branching
-> 
-> Bots use realistic human delays and slight random varience
-> 
-> Effects of the SOP and why each bot takes each action should be clearly visible based on rules
+### UX and integration notes
 
-engine / truck / tanker positions and layout affects hose / ladder deployment time and reach
+- **AAR and replay** consume JSONL; UI must support scrubbing, event filtering, and heatmap opacity. Replay logic lives in the UI so the simulator remains headless.  
+- **Local file access**: prototype with browser File Picker; package with Electron or Tauri to enable direct read/write and CLI invocation.  
+- **Minimal desktop UI**: YAML editor, file browser, Run/Test command, recent runs list, and AAR viewer link.
 
-include tanker shuttle, dump tank, and rural‑hitch options for rural situations
+---
 
-Design SOPs for specific situation and responses, bots execute the first ~5 minutes of fire response
+### Data formats and storage
 
-SOP should include: engine/truck/tanker placement, dump‑tank and rural‑hitch operations, and shuttle timing
+- **Scenario and SOP** — YAML files (human editable).  
+- **Event log** — JSONL, one event per line with `time`, `event`, `actor`, and `params`.  
+- **Run metadata** — JSON with `run_id`, `seed`, `scenario`, `sop`, `version`.  
+- **Aggregated metrics** — SQLite for local indexed queries; CSV exports for sharing.
 
-offensive/transitional/defensive strategies and when to call mutual aid
+---
 
-### Manual Control
+### Contribution and development workflow
+TODO as project matures
 
-set strategy (offensive/transitional/defensive), allocate teams, and set priorities (rescue vs. property)
+---
 
-allow scene commander to reassign crews, change attack lines, or order evacuation; these changes should immediately alter bot behavior
+### Immediate todos and areas for expansion
 
-## Use
-_How users will interact with the program_
+- **MVP tasks**  
+  - Implement deterministic tick loop and JSONL event logging.  
+  - Create minimal Pygame viewer for visual validation.  
+  - Implement a simple behavior tree runner and YAML SOP loader.  
+  - Add a basic scenario YAML and a sample SOP.  
+- **Short term enhancements**  
+  - Add procedural grid generator and export to YAML.  
+  - Implement tanker shuttle and hose lay penalties.  
+  - Build a simple React web editor with Monaco for YAML validation (browser File Picker first).  
+- **Medium term**  
+  - Package web UI with Electron for local file access and CLI invocation.  
+  - Implement AAR replay UI with timeline and heatmap overlays.  
+  - Add SQLite schema and export utilities for aggregated metrics.  
+- **Long term**  
+  - Optional Godot/Unity viewer that consumes JSONL for richer visualization.  
+  - Cloud batch runner and optional Postgres/Timescale integration for large scale analytics.
 
-1. Incident:
-Users set the initialization `yaml` files to provide starting conditions (Or used random situations)
-1. SOP:
-Firefighter 'bots' will follow user set SOPs and fight the fire for the first 5 minutes of the incident
-1. Manual Control:
-Scene command (or 'player') steps in and assumes on scene command
+---
 
-## Metrics
-_Reported and perissted after incident for evaluation_
+### How to test and validate locally
+TODO as project matures
 
-time to water on fire, time to primary search complete, victim survivability, fire growth curve, water used, and structural damage
+---
 
-After Action Report: timeline of key decisions made from SOP and commander intervention
+### License and governance
+
+- **License** — MIT
+---

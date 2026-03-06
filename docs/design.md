@@ -67,8 +67,7 @@ _Non-technical explanation of application features and goals_
 
 ---
 
-## Session design and learning cadence
+## Use cases
 
-- **Short drills** — 10–20 minutes simulated time for focused decision practice.  
-- **SOP validation runs** — batch runs of the same SOP across randomized permutations to identify brittle rules.  
-- **Quarterly deep reviews** — extended incidents with full analytics and replay for SOP revision.
+- **Short drills** — 10–20 minutes simulated time for focused decision practice. using standard SOPs in random scenarios 
+- **SOP validation runs** — batch runs of the same SOP across randomized permutations to identify brittle rules using analytics and long term trends.
